@@ -15,6 +15,7 @@ export { enableRenderer } from './tiles/Support';
 
 // public APIs
 export { CsGraph } from './ui/Graph';
+export { GRAPH_TITLE_STYLE, graphTitleSize } from './ui/Graph';
 export type { GraphType, ColorLegendConfig } from './ui/Graph';
 export { MenuBar } from './ui/MenuBar';
 export type { MenuBarListener, simpleDiv } from './ui/MenuBar';
