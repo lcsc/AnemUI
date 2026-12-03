@@ -51,7 +51,7 @@ export const CREDITS: { [key: string]: string } = {
     ign_pnoa: '© <a href="https://pnoa.ign.es/" target="_blank">IGN - PNOA</a>',
     miteco: '© <a href="https://www.miteco.gob.es" target="_blank">Ministerio para la Transición Ecológica</a>',
     esri: '© <a href="https://www.esri.com" target="_blank">Esri</a>',
-    naturalearth: '<a href="https://www.naturalearthdata.com" target="_blank">Natural Earth</a> (punto de vista de España)',
+    naturalearth: '<a href="https://www.naturalearthdata.com" target="_blank">Natural Earth</a>',
     osm: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
     eurostat: '© <a href="https://ec.europa.eu/eurostat" target="_blank">Eurostat</a>'
 };
