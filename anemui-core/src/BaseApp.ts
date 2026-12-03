@@ -26,6 +26,7 @@ import RightBar from "./ui/RightBar";
 import Language from "./language/language";
 import { renderers, folders, defaultRenderer } from "./tiles/Support";
 import CsCookies from "./cookies/CsCookies";
+import { trackEvent } from "./cookies/CsAnalytics";
 
 
 export const zip = require("@zip.js/zip.js");
@@ -425,6 +426,8 @@ export abstract class BaseApp implements CsMapListener, MenuBarListener, DateFra
     }
     
     private finalizeSetup(): void {
+        // Estado de partida para el evento de Matomo de cambio de variable
+        this.lastTrackedState = this.trackedStateKey();
         // Configuraciones finales
         if (hasCookies) {
             this.cookies.addCookies();
@@ -851,7 +854,23 @@ export abstract class BaseApp implements CsMapListener, MenuBarListener, DateFra
 
     }
 
+    // Evento de Matomo al cambiar variable, soporte o periodo (no en la carga ni al cambiar de fecha)
+    private lastTrackedState?: string;
+    private trackedStateKey(): string {
+        const s = this.state;
+        return s.varId + '|' + s.support + '|' + s.tpSupport;
+    }
+    private trackStateChange(): void {
+        const s = this.state;
+        const key = this.trackedStateKey();
+        if (this.lastTrackedState !== undefined && key !== this.lastTrackedState) {
+            trackEvent('Variable', s.varId, [s.support, s.tpSupport].filter(Boolean).join(' · '));
+        }
+        this.lastTrackedState = key;
+    }
+
     public async update(dateChanged: boolean = false): Promise<void> {
+        this.trackStateChange();
         // Mismo aviso de carga que al pulsar en el mapa (onClick): solo sale
         // si tarda más de 2 s (MenuBar.showLoading).
         this.menuBar.showLoading();

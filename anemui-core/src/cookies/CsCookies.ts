@@ -1,4 +1,5 @@
 import { BaseApp } from "../BaseApp";
+import { trackDownloads } from "./CsAnalytics";
 
 declare const window: Window & { dataLayer: object[]; };
 // declare const window: Window & { dataLayer: Record<string, unknown>[]; };
@@ -12,7 +13,12 @@ const loadGoogleScript = (src: any) => new Promise((resolve, reject) => {
     document.head.appendChild(script)
 })
 
+// Matomo se carga una sola vez por página
+let csicLoaded = false;
+
 const loadCsicScript = () => {
+    if (csicLoaded) return;
+    csicLoaded = true;
     let script = document.createElement('script')
     script.innerHTML = " /* Matomo */"
     script.innerHTML += " var _paq = window._paq = window._paq || [];"
@@ -37,17 +43,21 @@ export default class CsCookies {
     constructor(_parent: BaseApp) {
         this.id = 'G-1NK9CZR6TJ';
         this.parent=_parent;
+        // gtag() solo añade a esta cola: se crea antes de cargar el script de Google,
+        // para que aceptar o rechazar antes de que termine de cargarse no falle
+        window.dataLayer = window.dataLayer || [];
+        // Consentimiento dado en una visita anterior: se aplica en cada carga
+        const aceptado = localStorage.getItem('cookieConsent') === 'true';
+        gtag('consent', 'default', {
+            'ad_storage': aceptado ? 'granted' : 'denied',
+            'analytics_storage': aceptado ? 'granted' : 'denied'
+        });
+        gtag('js', new Date());
+        gtag('config', this.id);
         loadGoogleScript("https://www.googletagmanager.com/gtag/js?id=" + this.id)
-            .then(() => {
-                window.dataLayer = window.dataLayer || []
-                gtag('consent', 'default', {
-                    'ad_storage': 'denied',
-                    'analytics_storage': 'denied'
-                  });
-                gtag('js', new Date());
-                gtag('config', this.id);
-            })
-            .catch(console.error)
+            .catch(console.error);
+        if (aceptado) loadCsicScript();
+        trackDownloads();
     }
 
     public addCookies(): void{
