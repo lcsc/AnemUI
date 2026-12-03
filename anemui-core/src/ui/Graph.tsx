@@ -12,6 +12,22 @@ import { exportCopyright, exportShowGraphHeader } from "../Env";
 
 require("dygraphs/dist/dygraph.css")
 
+/** Estilo común del título de los gráficos (escritorio). Debe coincidir con
+ *  .dygraph-title en css/graphcontainer.scss. */
+export const GRAPH_TITLE_STYLE = {
+  size: 16,
+  weight: 'bold' as const,
+  color: '#1950A0',
+  /** Alto que reserva Dygraph para un título de una línea a 16 px. */
+  dygraphTitleHeight: 36,
+};
+
+/** Tamaño del título: 16 px en escritorio; en móvil (≤480 px, igual que
+ *  graphcontainer.scss) se mantiene el tamaño propio de cada gráfico. */
+export function graphTitleSize(mobileSize: number): number {
+  return window.matchMedia('(max-width: 480px)').matches ? mobileSize : GRAPH_TITLE_STYLE.size;
+}
+
 export type GraphType = "Serial" | "Area" | "Linear" | "Cummulative" | "MgFr" | "WindRose" | "PercentileClock" | "ECDF" | "DailyEvolution"
 
 interface MeanLineConfig {
@@ -2229,6 +2245,17 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
     const mainContainer = document.createElement('div');
     mainContainer.id = 'scaleSelectorsContainer';
 
+    // Título del gráfico encima de los selectores. Con Dygraph, el título del
+    // propio gráfico queda oculto por CSS (sigue en el DOM para exportarlo).
+    if (graph) {
+      const dygraphTitle = graph.getOption('title') as string;
+      if (dygraphTitle) this.scaleSelectorsTitle = dygraphTitle;
+    }
+    if (this.scaleSelectorsTitle) {
+      mainContainer.appendChild(this.createScaleSelectorsTitle(this.scaleSelectorsTitle));
+      if (graph) mainContainer.classList.add('title-in-selectors');
+    }
+
     // Crear selector para eje X
     const xContainer = this.createAxisSelector('x', 'Eje X (años)');
     mainContainer.appendChild(xContainer);
@@ -2257,6 +2284,32 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
 
     // Agregar eventos para cambiar las escalas
     this.attachScaleEvents(graph);
+  }
+
+  /** Texto del título que va encima de los selectores de escala. */
+  protected scaleSelectorsTitle: string = '';
+
+  private createScaleSelectorsTitle(text: string): HTMLElement {
+    const titleEl = document.createElement('p');
+    titleEl.className = 'scale-selectors-title';
+    titleEl.innerHTML = text;
+    return titleEl;
+  }
+
+  /**
+   * Pone el título del gráfico como primera línea del bloque de selectores de
+   * escala. Si el bloque aún no existe, addScaleSelectors() lo añade al crearlo.
+   * Sin argumento, vuelve a poner el último texto (para visores que crean el
+   * bloque por su cuenta, como epm).
+   */
+  public setScaleSelectorsTitle(text: string = this.scaleSelectorsTitle): void {
+    this.scaleSelectorsTitle = text || '';
+    const container = document.getElementById('scaleSelectorsContainer');
+    if (!container) return;
+    container.querySelector('.scale-selectors-title')?.remove();
+    if (this.scaleSelectorsTitle) {
+      container.insertBefore(this.createScaleSelectorsTitle(this.scaleSelectorsTitle), container.firstChild);
+    }
   }
 
   /**
@@ -2498,7 +2551,7 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
 
     const titleEl = document.createElement('h3');
     titleEl.textContent = title;
-    titleEl.style.cssText = 'margin:0 0 18px 0; font-size:17px; line-height:1.35; color:#1f2937; text-align:center; max-width:760px;';
+    titleEl.style.cssText = `margin:0 0 18px 0; font-size:${graphTitleSize(13)}px; line-height:1.35; font-weight:${GRAPH_TITLE_STYLE.weight}; color:${GRAPH_TITLE_STYLE.color}; text-align:center; max-width:760px;`;
     mainContainer.appendChild(titleEl);
 
     if (periodText) {

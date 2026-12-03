@@ -22,6 +22,7 @@ import { Select } from 'ol/interaction';
 import { pointerMove } from 'ol/events/condition';
 import { LayerManager } from "./LayerManager";
 import { loadLatLogValue, loadGeoJsonData } from "./data/CsDataLoader";
+import { trackEvent } from "./cookies/CsAnalytics";
 import TileSource from "ol/source/Tile";
 import { Geometry } from 'ol/geom';
 // import { renderers, defaultRenderer, getFolders } from "./tiles/Support";
@@ -663,6 +664,7 @@ export class OpenLayerMap implements CsMapController {
     if(typeof state.times === 'string' && !computedDataTilesLayer) return 1
     if (feature) {
       let stParams = { 'id': feature.properties['id'], 'name': feature.properties['name'], 'folder': folder };
+      trackEvent('Gráfico', state.support == this.renderers[0] ? 'Estación' : 'Región', state.varId);
       if (state.support== this.renderers[0])  this.parent.getParent().showGraph({ type: 'station', stParams })
       this.parent.getParent().showGraph({ type: 'region', stParams })
     }

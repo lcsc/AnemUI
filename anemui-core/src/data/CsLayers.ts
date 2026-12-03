@@ -1,4 +1,4 @@
-import { ENV, globalMap } from "../Env";
+import { ENV, globalMap, locale } from "../Env";
 
 // Capas de mapa (base y superpuestas) y sus referencias asociadas (créditos, URLs del
 // nomenclátor), configurables por visor vía env.js (ENV.baseLayers/ENV.topLayers). Todo lo
@@ -104,8 +104,11 @@ export const NOMENCLATOR_LAYER_NAME = "Límites provinciales (Eurostat NUTS)";
 // forma de dejar solo país). La alternativa que ofrece IGN para esto (IGNBaseOrto/
 // Simplificado) no tiene cobertura fuera de España (comprobado, punto 6) — no sirve para
 // una capa pensada para verse en cualquier parte del mundo. Sustituida por GeoJSON de
-// Natural Earth 110m admin-0 (dominio público, sin restricción de licencia), recortado a
-// solo nombre+geometría — mismo dataset y patrón (`labelPropertyKey`) que ya usa gams.
+// Natural Earth 10m admin-0 con el punto de vista de España (ne_10m_admin_0_countries_esp,
+// v5.1.1, dominio público), simplificado al 10 % con mapshaper (keep-shapes, precisión
+// 0,001°) y recortado a nombre en castellano e inglés (NAME_ES → name_es, NAME_EN → name_en) +
+// geometría; la etiqueta usa el idioma del visor (`locale`). El 110m por
+// defecto es «de facto»: incluía el Sahara Occidental en Marruecos y Crimea en Rusia.
 const WORLD_COUNTRIES_URL = './world_countries.geojson';
 const WORLD_COUNTRIES_LAYER_NAME = 'Países (límites y nombres)';
 const defaultTopLayers: LayerConfigEntry[] = [
@@ -118,7 +121,7 @@ const defaultTopLayers: LayerConfigEntry[] = [
     // siempre que la capa esté seleccionada, igual que el de provincia, y gana donde
     // coincida con municipio (p.ej. Ceuta, CCAA de un único municipio).
     { name: NOMENCLATOR_LAYER_NAME, url: NUTS_URL, type: 'TopoJson', global: false, creditKey: 'eurostat', featureFilterKey: 'es-nuts-ccaa-prov' },
-    { name: WORLD_COUNTRIES_LAYER_NAME, url: WORLD_COUNTRIES_URL, type: 'GeoJson', global: true, creditKey: 'naturalearth', labelPropertyKey: 'name' }
+    { name: WORLD_COUNTRIES_LAYER_NAME, url: WORLD_COUNTRIES_URL, type: 'GeoJson', global: true, creditKey: 'naturalearth', labelPropertyKey: locale === 'en' ? 'name_en' : 'name_es' }
 ];
 
 // Visor global (ENV.globalMap): las capas estatales (global:false, solo cobertura España)

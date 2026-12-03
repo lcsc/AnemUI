@@ -2,6 +2,7 @@ import { createElement } from "tsx-create-element";
 import { CsGeoJsonClick, CsLatLong, CsMapController, CsMapEvent, CsMapListener } from "./CsMapTypes";
 import { CsViewerData, CsGeoJsonData, CsTimesJsData } from "./data/CsDataTypes";
 import { BaseApp } from "./BaseApp";
+import { trackEvent } from "./cookies/CsAnalytics";
 import { defaultRenderer } from "./tiles/Support"
 import { abstract } from "ol/util";
 
@@ -103,6 +104,7 @@ public onMapClick(event: CsMapEvent): void {
 
     private checkDataToShowGraph(){
         if (this.parent.getLastLlData() && this.parent.getLastLlData().latlng !== undefined) {
+            trackEvent('Gráfico', 'Punto', this.parent.getState().varId);
             this.parent.showGraph({
                 type: 'point',
                 stParams: {

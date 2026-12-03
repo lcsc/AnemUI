@@ -246,9 +246,9 @@ div.GraphContainer {
     .dygraph-title {
         margin-bottom: 8px;
         text-align: center;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: bold;
-        color: #333333;
+        color: $title_color;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -330,6 +330,26 @@ div.GraphContainer {
         gap: 20px;
         flex-wrap: wrap;
         justify-content: center;
+    }
+
+    // Título del gráfico encima de los selectores de escala (epm, etm, attm)
+    .scale-selectors-title {
+        flex-basis: 100%;
+        margin: 0;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        color: $title_color;
+
+        @media (max-width: 480px) {
+            font-size: 12px;
+        }
+    }
+
+    // Con Dygraph el título se muestra arriba; el del gráfico se oculta, pero
+    // sigue en el DOM para que exportGraph() lo dibuje en el PNG.
+    #scaleSelectorsContainer.title-in-selectors:not([style*="display: none"]) + #popGraph .dygraph-title {
+        visibility: hidden;
     }
 
     #graphTooltip{

@@ -15,6 +15,15 @@ div.DateSelectorFrame{
     right:0;
     bottom: 44px; // dejar espacio para el #mobile-footer (visible hasta desktop)
 
+    // La caja es transparente y ocupa el 90 % del ancho: sin esto tapa
+    // Canarias y no deja pinchar en el mapa. Solo reciben clics los controles.
+    pointer-events: none;
+
+    div.datePickerGroup,
+    div.slider {
+        pointer-events: auto;
+    }
+
     @include dateAttr-mobile {
         // Hasta 750px de ancho: subir el selector deja un hueco real de
         // ~36px justo encima de #mobile-footer para el aviso de
