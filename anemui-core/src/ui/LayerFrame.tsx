@@ -260,6 +260,13 @@ export default class LayerFrame  extends BaseFrame {
         const baseSelected = LayerManager.getInstance().getBaseSelected();
         (Array.from(this.container.querySelectorAll("input.baseLayer")) as HTMLInputElement[])
             .forEach(inp => { inp.checked = baseSelected.includes(inp.value); });
+
+        // Con una única capa superpuesta queda siempre activa y el selector no ofrece nada:
+        // se oculta (display:none, no remove(): update() lee span[aria-label=top]).
+        // Sigue disponible: con más capas vuelve a mostrarse.
+        if (this.polDiv && LayerManager.getInstance().getTopLayerNames().length <= 1) {
+            this.polDiv.style.display = 'none';
+        }
     }
 
     public minimize():void{
