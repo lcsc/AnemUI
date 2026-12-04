@@ -703,7 +703,7 @@ export class OpenLayerMap implements CsMapController {
     timesJs.portions[state.varId].forEach((portion: string, index, array) => {
       let imageLayer: ImageLayer<Static> = new ImageLayer({
         visible: true,
-        opacity: 1.0,
+        opacity: (100 - PaletteManager.getInstance().getTransparency()) / 100,
         zIndex: 100,
         source: null
       });

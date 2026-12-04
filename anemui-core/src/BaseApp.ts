@@ -871,6 +871,8 @@ export abstract class BaseApp implements CsMapListener, MenuBarListener, DateFra
 
     public async update(dateChanged: boolean = false): Promise<void> {
         this.trackStateChange();
+        // Al cargar datos nuevos (menú, años, fecha) la transparencia vuelve a 0
+        this.layerFrame.resetTransparency();
         // Mismo aviso de carga que al pulsar en el mapa (onClick): solo sale
         // si tarda más de 2 s (MenuBar.showLoading).
         this.menuBar.showLoading();

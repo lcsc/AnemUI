@@ -548,7 +548,9 @@ export class PaletteManager {
     }
 
     public updatePalete32(uncertaintyLayer:boolean, _palette: string[]= []):Uint32Array{
-        let opacity = 100-this.transparency
+        // La transparencia se aplica solo como opacidad de capa (LayerFrame); en el
+        // píxel se pintaba además y quedaba enganchada al repintar.
+        let opacity = 100
         opacity= parseInt(255*opacity/100+"");
         let ALPHA_VAL = opacity.toString(16);
         if(ALPHA_VAL.length==1)ALPHA_VAL="0"+ALPHA_VAL;
