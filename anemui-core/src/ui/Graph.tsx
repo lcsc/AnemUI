@@ -52,6 +52,21 @@ interface MeanLineConfig {
  */
 export const EXPORT_GRAPH_GAP = 8;
 
+/**
+ * Cabecera oscura del gráfico exportado/impreso: tamaños comunes a todos los
+ * servicios (anemui-core y las exportaciones propias de cada visor).
+ * Alto de la barra: max(minHeight, nLíneas * lineHeight + 12).
+ * mapTitleFont: título del mapa impreso (OpenLayersMap), más grande porque
+ * esa imagen sale al ancho de la pantalla y la del gráfico a ~900 px.
+ */
+export const EXPORT_HEADER_STYLE = {
+  titleFont: 'bold 17px sans-serif',
+  subtitleFont: '14px sans-serif',
+  mapTitleFont: 'bold 20px sans-serif',
+  lineHeight: 22,
+  minHeight: 40,
+};
+
 export interface ColorLegendRange {
   min: number;
   max: number;
@@ -362,7 +377,8 @@ export class CsGraph extends BaseFrame {
     const headerLines = this.getExportHeaderLines();
     // Sin líneas de cabecera (ver exportShowGraphHeader): 0, no la altura
     // mínima — evita una franja oscura vacía cuando el visor la desactiva.
-    const headerBarH = headerLines.length > 0 ? Math.max(36, headerLines.length * 18 + 12) : 0;
+    const headerBarH = headerLines.length > 0
+      ? Math.max(EXPORT_HEADER_STYLE.minHeight, headerLines.length * EXPORT_HEADER_STYLE.lineHeight + 12) : 0;
     // headerHeight = barra oscura + separación pequeña hasta el gráfico; es
     // el desplazamiento vertical de todo el contenido del gráfico.
     const headerHeight = headerBarH > 0 ? headerBarH + EXPORT_GRAPH_GAP : 0;
@@ -440,12 +456,12 @@ export class CsGraph extends BaseFrame {
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
       if (headerLines.length <= 1) {
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = EXPORT_HEADER_STYLE.titleFont;
         ctx.fillText(headerLines[0] || '', padding, headerBarH / 2);
       } else {
         const lineH = headerBarH / headerLines.length;
         headerLines.forEach((line, i) => {
-          ctx.font = i === 0 ? 'bold 14px sans-serif' : '12px sans-serif';
+          ctx.font = i === 0 ? EXPORT_HEADER_STYLE.titleFont : EXPORT_HEADER_STYLE.subtitleFont;
           ctx.fillText(line, padding, lineH * i + lineH / 2);
         });
       }
@@ -816,10 +832,10 @@ export class CsGraph extends BaseFrame {
       || (cssChartW > 0 ? chartCanvas.width / cssChartW : 0)
       || window.devicePixelRatio || 1;
 
-    const lineHeight = 18;
+    const lineHeight = EXPORT_HEADER_STYLE.lineHeight;
     const padding = 12;
     const headerHeight = headerLines.length > 0
-      ? Math.max(headerLines.length * lineHeight + padding, 36)
+      ? Math.max(headerLines.length * lineHeight + padding, EXPORT_HEADER_STYLE.minHeight)
       : 0;
     // Respiro entre la cabecera y el gráfico (los títulos/ejes de Chart.js
     // empiezan en el borde superior del canvas).
@@ -850,7 +866,7 @@ export class CsGraph extends BaseFrame {
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
       for (let i = 0; i < headerLines.length; i++) {
-        ctx.font = i === 0 ? 'bold 13px sans-serif' : '11px sans-serif';
+        ctx.font = i === 0 ? EXPORT_HEADER_STYLE.titleFont : EXPORT_HEADER_STYLE.subtitleFont;
         ctx.fillText(headerLines[i], padding, padding / 2 + lineHeight * i + lineHeight / 2, cssW - 2 * padding);
       }
       ctx.restore();

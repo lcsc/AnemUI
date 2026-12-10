@@ -25,6 +25,7 @@ import { loadLatLogValue, loadGeoJsonData } from "./data/CsDataLoader";
 import { trackEvent } from "./cookies/CsAnalytics";
 import TileSource from "ol/source/Tile";
 import { Geometry } from 'ol/geom';
+import { EXPORT_HEADER_STYLE } from "./ui/Graph";
 // import { renderers, defaultRenderer, getFolders } from "./tiles/Support";
 
 // Define alternative projections
@@ -702,7 +703,7 @@ export class OpenLayerMap implements CsMapController {
     timesJs.portions[state.varId].forEach((portion: string, index, array) => {
       let imageLayer: ImageLayer<Static> = new ImageLayer({
         visible: true,
-        opacity: 1.0,
+        opacity: (100 - PaletteManager.getInstance().getTransparency()) / 100,
         zIndex: 100,
         source: null
       });
@@ -1787,7 +1788,7 @@ export class OpenLayerMap implements CsMapController {
     ctx.fillStyle = '#2c3e50';
     ctx.fillRect(0, 0, exportCanvas.width, titleHeight);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = EXPORT_HEADER_STYLE.mapTitleFont;
     ctx.textBaseline = 'middle';
     ctx.fillText(titleText, padding, titleHeight / 2);
 

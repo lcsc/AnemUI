@@ -177,7 +177,24 @@ export default class LayerFrame  extends BaseFrame {
     public changeTopLayer(value:string):void{
         let mgr=LayerManager.getInstance();
         mgr.setTopSelected(value);
+        // Cambiar la capa superpuesta no carga datos: se conserva la transparencia
+        this.keepTransparency = true;
         this.parent.update();
+    }
+
+    private keepTransparency = false;
+
+    /** Vuelve la transparencia a 0 (al cargar datos nuevos): estado, deslizador, texto y capas. */
+    public resetTransparency(): void {
+        if (this.keepTransparency) { this.keepTransparency = false; return; }
+        const mgr = PaletteManager.getInstance();
+        if (mgr.getTransparency() === 0) return;
+        mgr.setTransparency(0);
+        this.slider?.setValue(0);
+        const label = this.container?.querySelector(".layerFrame span[aria-label=transparency]") as HTMLElement;
+        if (label) label.textContent = this.parent.getTranslation('transparency') + ": 0";
+        // Sin tocar la opacidad de las capas actuales (son las de la selección anterior y
+        // se verían opacas un instante): las nuevas nacen ya con opacidad 1.
     }
 
     private applyOpacityToAllDataLayers(transparencyValue: number): void {
@@ -243,6 +260,13 @@ export default class LayerFrame  extends BaseFrame {
         const baseSelected = LayerManager.getInstance().getBaseSelected();
         (Array.from(this.container.querySelectorAll("input.baseLayer")) as HTMLInputElement[])
             .forEach(inp => { inp.checked = baseSelected.includes(inp.value); });
+
+        // Con una única capa superpuesta queda siempre activa y el selector no ofrece nada:
+        // se oculta (display:none, no remove(): update() lee span[aria-label=top]).
+        // Sigue disponible: con más capas vuelve a mostrarse.
+        if (this.polDiv && LayerManager.getInstance().getTopLayerNames().length <= 1) {
+            this.polDiv.style.display = 'none';
+        }
     }
 
     public minimize():void{
@@ -276,10 +300,8 @@ export default class LayerFrame  extends BaseFrame {
             .forEach(inp => { inp.checked = inp.value === topSelected; });
 
         const currentTransparency = mgr.getTransparency();
-        if (currentTransparency > 0) {
-            setTimeout(() => {
-                this.applyOpacityToAllDataLayers(currentTransparency);
-            }, 400);
-        }
+        setTimeout(() => {
+            this.applyOpacityToAllDataLayers(currentTransparency);
+        }, 400);
     }
 }

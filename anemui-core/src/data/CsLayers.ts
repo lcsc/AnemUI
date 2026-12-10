@@ -131,8 +131,13 @@ export const baseLayersConfig: LayerConfigEntry[] = Array.isArray(ENV.baseLayers
 // Visor global (ENV.globalMap): la capa NUTS (solo España) no aplica — por defecto solo la
 // de países de Natural Earth, que queda como única topLayer y por tanto seleccionada.
 const defaultGlobalTopLayers: LayerConfigEntry[] = defaultTopLayers.filter(l => l.name === WORLD_COUNTRIES_LAYER_NAME);
+// ENV.countriesLayer: false (visores de VisorServiciosClimaticos): sin la capa de Países,
+// solo los límites provinciales. La capa sigue definida para el resto de visores.
+const defaultSpainTopLayers: LayerConfigEntry[] = ENV.countriesLayer === false
+    ? defaultTopLayers.filter(l => l.name !== WORLD_COUNTRIES_LAYER_NAME)
+    : defaultTopLayers;
 export const topLayersConfig: LayerConfigEntry[] = Array.isArray(ENV.topLayers) ? ENV.topLayers
-    : (globalMap ? defaultGlobalTopLayers : defaultTopLayers);
+    : (globalMap ? defaultGlobalTopLayers : defaultSpainTopLayers);
 
 // Referencias de las capas del nomenclátor (ver LayerManager.getNomenclatorLayers()): trazo
 // de provincias (Eurostat NUTS, mismo fichero que la capa seleccionable de arriba) y de

@@ -486,7 +486,7 @@ export async function buildImages(promises: Promise<number[]>[], dataTilesLayer:
                         dataTilesLayer[i].setZIndex(100 + i); // Capas de datos
                     }
                     dataTilesLayer[i].setVisible(true);
-                    dataTilesLayer[i].setOpacity(1.0);
+                    dataTilesLayer[i].setOpacity(uncertaintyLayer ? 1.0 : (100 - PaletteManager.getInstance().getTransparency()) / 100);
                     dataTilesLayer[i].changed();
 
                     await new Promise(resolve => setTimeout(resolve, 50));
