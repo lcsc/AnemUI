@@ -7,7 +7,7 @@ import { CsTimeSpan } from "../data/CsDataTypes";
 import { DateFrameMode } from "./DateFrame";
 import { CsLatLong } from '../CsMapTypes';
 import Chart from 'chart.js/auto';
-import { exportCopyright, exportShowGraphHeader } from "../Env";
+import { exportCopyright, exportShowGraphHeader, exportTitleInHeader } from "../Env";
 
 
 require("dygraphs/dist/dygraph.css")
@@ -322,6 +322,58 @@ export class CsGraph extends BaseFrame {
 
   protected get exportShowDygraphTitle(): boolean { return true; }
 
+  /**
+   * Elementos del título que pasan a la cabecera del descargado (exportTitleInHeader):
+   * título y periodo del donut de predicción/proyección, o el .dygraph-title.
+   */
+  protected getExportTitleElements(popGraph: HTMLElement): HTMLElement[] {
+    if (!exportTitleInHeader || !exportShowGraphHeader) return [];
+    const pred = popGraph.querySelector<HTMLElement>('.prediction-doughnut-container');
+    if (pred) return Array.from(pred.querySelectorAll<HTMLElement>(':scope > h3, :scope > .prediction-period'));
+    const title = popGraph.querySelector<HTMLElement>('.dygraph-title');
+    return title && (title.textContent || '').trim() && this.exportShowDygraphTitle ? [title] : [];
+  }
+
+  /** Líneas de texto de esos elementos (una por <br>); el periodo se omite si ya va en el título. */
+  protected getExportTitleLines(els: HTMLElement[]): string[] {
+    const lines: string[] = [];
+    els.forEach(el => el.innerHTML.split(/<br\s*\/?>/i).forEach(h => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = h;
+      const text = (tmp.textContent || '').trim();
+      if (text && !lines.some(l => l.includes(text))) lines.push(text);
+    }));
+    return lines;
+  }
+
+  /**
+   * Parte al ancho maxW las líneas de la cabecera del descargado que no caben (títulos
+   * largos). La primera, en negrita, no se parte: son los selectores y es corta.
+   */
+  protected wrapExportHeaderLines(lines: string[], maxW: number): string[] {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx || maxW <= 0) return lines;
+    ctx.font = EXPORT_HEADER_STYLE.subtitleFont;
+    const out: string[] = [];
+    lines.forEach((text, i) => {
+      if (i === 0) { out.push(text); return; }
+      let line = '';
+      for (const word of text.split(' ')) {
+        const test = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(test).width > maxW) { out.push(line); line = word; } else { line = test; }
+      }
+      if (line) out.push(line);
+    });
+    return out;
+  }
+
+  /** Alto que ocupan esos elementos desde arriba de #popGraph: el descargado empieza debajo. */
+  protected getExportTitleCut(els: HTMLElement[], graphRect: DOMRect): number {
+    let bottom = 0;
+    els.forEach(el => { bottom = Math.max(bottom, el.getBoundingClientRect().bottom - graphRect.top); });
+    return Math.max(0, Math.floor(bottom));
+  }
+
   protected getExportHeaderLines(): string[] {
     if (!exportShowGraphHeader) return [];
     const state = this.parent.getState();
@@ -375,6 +427,10 @@ export class CsGraph extends BaseFrame {
     const labelsDiv = document.getElementById('labels');
     const colorLegendDiv = document.getElementById('colorLegend');
     const headerLines = this.getExportHeaderLines();
+    // Título en la cabecera (exportTitleInHeader): se añade a sus líneas y no se dibuja dentro
+    const titleEls = this.getExportTitleElements(popGraph);
+    headerLines.push(...this.getExportTitleLines(titleEls));
+    headerLines.splice(0, headerLines.length, ...this.wrapExportHeaderLines(headerLines, popGraph.getBoundingClientRect().width - 24));
     // Sin líneas de cabecera (ver exportShowGraphHeader): 0, no la altura
     // mínima — evita una franja oscura vacía cuando el visor la desactiva.
     const headerBarH = headerLines.length > 0
@@ -410,7 +466,11 @@ export class CsGraph extends BaseFrame {
     }
 
     const graphW = Math.round(graphRect.width);
-    const graphH = Math.round(plotBottomY);
+    // Con el título en la cabecera, el gráfico empieza debajo de donde estaba el título:
+    // offY es el desplazamiento vertical de todo lo que se dibuja dentro del gráfico
+    const titleCut = this.getExportTitleCut(titleEls, graphRect);
+    const offY = headerHeight - titleCut;
+    const graphH = Math.round(plotBottomY) - titleCut;
 
     // Calcular alto de labels
     let labelsH = 0;
@@ -491,7 +551,7 @@ export class CsGraph extends BaseFrame {
         const displayW = rect.width;
         const displayH = rect.height;
         const dx = rect.left - graphRect.left;
-        const dy = rect.top - graphRect.top + headerHeight;
+        const dy = rect.top - graphRect.top + offY;
         ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, dx, dy, displayW, displayH);
       } catch (e) {
         console.warn('Error capturando canvas del gráfico:', e);
@@ -500,7 +560,7 @@ export class CsGraph extends BaseFrame {
 
     // Dibujar título del gráfico (Dygraph: div.dygraph-title)
     const dygraphTitle = popGraph.querySelector('.dygraph-title') as HTMLElement;
-    if (dygraphTitle && dygraphTitle.innerHTML && this.exportShowDygraphTitle) {
+    if (dygraphTitle && dygraphTitle.innerHTML && this.exportShowDygraphTitle && !titleEls.includes(dygraphTitle)) {
       const rect = dygraphTitle.getBoundingClientRect();
       const style = window.getComputedStyle(dygraphTitle);
       ctx.fillStyle = style.color || '#333333';
@@ -515,7 +575,7 @@ export class CsGraph extends BaseFrame {
       }).filter(l => l.length > 0);
       const baseFontSize = parseInt(style.fontSize || '14');
       const lineHeight = baseFontSize * 1.35;
-      const topY = rect.top - graphRect.top + headerHeight;
+      const topY = rect.top - graphRect.top + offY;
       titleLines.forEach((line, i) => {
         const fontSize = i === 0 ? baseFontSize : Math.round(baseFontSize * 0.85);
         ctx.font = (i === 0 ? (style.fontWeight || 'bold') : 'normal') + ' ' + fontSize + 'px ' + (style.fontFamily || 'sans-serif');
@@ -529,7 +589,7 @@ export class CsGraph extends BaseFrame {
     if (yLabel && yLabel.textContent) {
       const rect = yLabel.getBoundingClientRect();
       const centerX = rect.left - graphRect.left + rect.width / 2;
-      const centerY = rect.top - graphRect.top + rect.height / 2 + headerHeight;
+      const centerY = rect.top - graphRect.top + rect.height / 2 + offY;
       ctx.save();
       ctx.fillStyle = '#333333';
       ctx.font = 'bold 13px sans-serif';
@@ -549,7 +609,7 @@ export class CsGraph extends BaseFrame {
       ctx.font = '12px sans-serif';
       ctx.textBaseline = 'top';
       ctx.textAlign = 'center';
-      ctx.fillText(xLabel.textContent, graphW / 2, rect.top - graphRect.top + headerHeight);
+      ctx.fillText(xLabel.textContent, graphW / 2, rect.top - graphRect.top + offY);
       ctx.textAlign = 'left';
     }
 
@@ -568,11 +628,11 @@ export class CsGraph extends BaseFrame {
       if (label.classList.contains('dygraph-axis-label-y')) {
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'right';
-        ctx.fillText(label.textContent, rect.right - graphRect.left, rect.top - graphRect.top + rect.height / 2 + headerHeight);
+        ctx.fillText(label.textContent, rect.right - graphRect.left, rect.top - graphRect.top + rect.height / 2 + offY);
       } else {
         ctx.textBaseline = 'top';
         ctx.textAlign = 'center';
-        ctx.fillText(label.textContent, rect.left - graphRect.left + rect.width / 2, rect.top - graphRect.top + headerHeight);
+        ctx.fillText(label.textContent, rect.left - graphRect.left + rect.width / 2, rect.top - graphRect.top + offY);
       }
     });
     ctx.textAlign = 'left';
@@ -602,11 +662,12 @@ export class CsGraph extends BaseFrame {
 
       // Título (h3) centrado en el área blanca
       predContainer.querySelectorAll<HTMLElement>('h3').forEach(el => {
+        if (titleEls.includes(el)) return;
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const style = getComputedStyle(el);
         const x = Math.round(rect.left - graphRect.left);
-        const y = Math.round(rect.top - graphRect.top) + headerHeight;
+        const y = Math.round(rect.top - graphRect.top) + offY;
         const fontSize = style.fontSize || '13px';
         const fw = parseInt(style.fontWeight) >= 700 ? 'bold ' : '';
         const titleLineH = parseFloat(style.lineHeight) || Math.round((parseFloat(fontSize) || 13) * 1.3);
@@ -623,7 +684,7 @@ export class CsGraph extends BaseFrame {
         const boxRect = box.getBoundingClientRect();
         if (!boxRect.width || !boxRect.height) return;
         const bx = Math.round(boxRect.left - graphRect.left);
-        const by = Math.round(boxRect.top - graphRect.top) + headerHeight;
+        const by = Math.round(boxRect.top - graphRect.top) + offY;
         ctx.fillStyle = bg;
         ctx.fillRect(bx, by, boxRect.width, boxRect.height);
         const textRect = textEl.getBoundingClientRect();
@@ -632,7 +693,7 @@ export class CsGraph extends BaseFrame {
         ctx.textBaseline = 'middle';
         ctx.fillText(textEl.textContent || '',
           Math.round(textRect.left - graphRect.left),
-          Math.round(textRect.top - graphRect.top) + headerHeight + textRect.height / 2);
+          Math.round(textRect.top - graphRect.top) + offY + textRect.height / 2);
       });
 
       // Descripción (.popover-description)
@@ -644,7 +705,7 @@ export class CsGraph extends BaseFrame {
         const descLineH = parseFloat(descStyle.lineHeight) || Math.round(descFontPx * 1.4);
         drawWrapped(el.textContent || '',
           Math.round(rect.left - graphRect.left),
-          Math.round(rect.top - graphRect.top) + headerHeight,
+          Math.round(rect.top - graphRect.top) + offY,
           rect.width, descLineH, `${descFontPx}px sans-serif`, descStyle.color || '#374151');
       });
     }
@@ -834,6 +895,7 @@ export class CsGraph extends BaseFrame {
 
     const lineHeight = EXPORT_HEADER_STYLE.lineHeight;
     const padding = 12;
+    headerLines = this.wrapExportHeaderLines(headerLines, cssChartW - 2 * padding);
     const headerHeight = headerLines.length > 0
       ? Math.max(headerLines.length * lineHeight + padding, EXPORT_HEADER_STYLE.minHeight)
       : 0;
@@ -2572,6 +2634,7 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
 
     if (periodText) {
       const periodEl = document.createElement('p');
+      periodEl.className = 'prediction-period';
       periodEl.textContent = periodText;
       periodEl.style.cssText = 'margin:-8px 0 16px 0; font-size:14px; color:#6b7280; font-weight:500; text-align:center;';
       mainContainer.appendChild(periodEl);
