@@ -2623,7 +2623,19 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
     // 75vh y título + donut + descripción pueden no caber; #popGraph recorta
     // (overflow:hidden, sin scroll por requisito). Encoger el donut lo que sobresalga,
     // hasta 120 px. Si el popup aún no es visible, las medidas son 0 y no cambia nada.
-    const overflow = Math.ceil(mainContainer.getBoundingClientRect().bottom - popGraph.getBoundingClientRect().bottom);
+    let overflow = Math.ceil(mainContainer.getBoundingClientRect().bottom - popGraph.getBoundingClientRect().bottom);
+    // Si el donut tuviera que bajar de 240 px, la descripción pasa a la derecha, bajo la
+    // leyenda: el popup sobra a lo ancho y falta a lo alto (pantallas bajas, fri y sri)
+    const descBelow = mainContainer.querySelector('.popover-description') as HTMLElement | null;
+    if (overflow > 0 && descBelow && canvasSize - overflow < 240) {
+      const side = document.createElement('div');
+      side.style.cssText = 'display:flex; flex-direction:column; gap:14px; flex:1 1 360px; max-width:520px;';
+      side.appendChild(legendCol);
+      descBelow.style.margin = '0';
+      side.appendChild(descBelow);
+      row.appendChild(side);
+      overflow = Math.ceil(mainContainer.getBoundingClientRect().bottom - popGraph.getBoundingClientRect().bottom);
+    }
     if (overflow > 0) {
       const fitted = Math.max(120, canvasSize - overflow);
       canvas.width = fitted;
