@@ -51,6 +51,9 @@ export const exportCopyright: string = typeof ENV.exportCopyright !== 'undefined
 // título/coordenadas del propio gráfico (dygraph-title) ya se exportan aparte
 // y no dependen de este flag.
 export const exportShowGraphHeader: boolean = typeof ENV.exportShowGraphHeader !== 'undefined'? ENV.exportShowGraphHeader:true;
+// Título del gráfico en la cabecera oscura del descargado, no dentro del gráfico (regla de
+// epm y etm). Lo activan los visores de VisorServiciosClimaticos; sin él, como hasta ahora.
+export const exportTitleInHeader: boolean = typeof ENV.exportTitleInHeader !== 'undefined'? ENV.exportTitleInHeader:false;
 
 // Defines the appearance of the display -- Default values
 export const hasButtons:boolean = typeof ENV.hasButtons !== 'undefined'? ENV.hasButtons:true;
