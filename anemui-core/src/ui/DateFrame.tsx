@@ -571,6 +571,8 @@ export class DateSelectorFrame extends BaseFrame {
         }
         let options: DatepickerOptions;
         let pickerId: string
+        // Aquí y no solo en build(): hay visores (amm) que sobrescriben build() sin llamar a super.build()
+        this.configureDatepickerLocale();
         const datepickerLang = this.getDatepickerLanguage();
         const dateFormat = this.getDateFormat();
         const weekStart = locale === 'en' ? 0 : 1; // Inglés: domingo=0, Español: lunes=1
