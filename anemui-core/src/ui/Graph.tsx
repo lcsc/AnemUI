@@ -2715,13 +2715,16 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
       if (descEl) descEl.style.marginTop = '6px';
     }
 
+    const MIN_SHARE = 0.015;
+    const drawValues = values.map(v => (v > 0 && total > 0 && v / total < MIN_SHARE) ? total * MIN_SHARE : v);
+
     const ctx = canvas.getContext('2d');
     this._predChart = new Chart(ctx as any, {
       type: 'doughnut',
       data: {
         labels,
         datasets: [{
-          data: values,
+          data: drawValues,
           backgroundColor: colors,
           borderWidth: 1.5,
           borderColor: 'rgba(255,255,255,0.9)',
@@ -2755,9 +2758,9 @@ public showGraph(data: any, latlng: CsLatLong = { lat: 0.0, lng: 0.0 }, station:
             titleFont: { size: 13 }, bodyFont: { size: 12 }, boxPadding: 6,
             callbacks: {
               label: function(context: any) {
-                const value = context.parsed ?? 0;
-                const t = (context.dataset.data as number[]).reduce((a: number, b: number) => a + b, 0);
-                const pct = t > 0 ? ((value / t) * 100).toFixed(1) : '0.0';
+                // Porcentaje real (no el del ángulo mínimo con que se dibuja)
+                const value = values[context.dataIndex] ?? 0;
+                const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
                 return ` ${context.label}: ${pct}%`;
               }
             }
