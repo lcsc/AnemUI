@@ -515,23 +515,6 @@ export async function buildImages(promises: Promise<number[]>[], dataTilesLayer:
             (painterInstance as any).clearPrecalculatedBreaks();
         }
 
-        try {
-            if (window.CsViewerApp && (window.CsViewerApp as any).csMap) {
-                const map = (window.CsViewerApp as any).csMap.map;
-                if (map) {
-                    map.render();
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                    if (map.renderSync) {
-                        map.renderSync();
-                    }
-                } else {
-                    console.warn('Map not available');
-                }
-            }
-        } catch (renderError) {
-            console.error('Error forcing map render:', renderError);
-        }
-
     } catch (error) {
         console.error('Error in buildImages:', error);
         console.error('Stack trace:', error.stack);
