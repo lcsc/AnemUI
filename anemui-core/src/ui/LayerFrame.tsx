@@ -20,7 +20,7 @@ export default class LayerFrame  extends BaseFrame {
         let lmgr = LayerManager.getInstance();
         let baseLayers=lmgr.getBaseLayerNames();
         let topLayers=lmgr.getTopLayerNames();
-        let selected = lmgr.getBaseSelected() ?? [];
+        let visible = lmgr.getVisibleBaseLayer();
         let i: number = 0;
         let prevGlobal: boolean | null = null;
         let element=
@@ -33,7 +33,7 @@ export default class LayerFrame  extends BaseFrame {
                     <div className="buttonDiv baseDiv visible" onClick={()=>this.toggleSelect('baseDiv')}>
                         <span className="icon"><i className="bi bi-globe-europe-africa"></i></span>
                         <span className="text" aria-label='base'>
-                            {this.parent.getTranslation('base_layer')}: {lmgr.getBaseSelected()}
+                            {this.parent.getTranslation('base_layer')}: {visible}
                         </span>
                     </div>
                     <div className='row selectDiv baseDiv hidden'>
@@ -41,28 +41,15 @@ export default class LayerFrame  extends BaseFrame {
                                 { baseLayers.map((val,index)=>{
                                     i++;
                                     const isGlobal = lmgr.isBaseLayerGlobal(val);
-                                    const group = isGlobal ? 'A' : 'B';
                                     const separator = (prevGlobal !== null && prevGlobal !== isGlobal)
                                         ? <div className="layer-group-separator"></div>
                                         : null;
                                     prevGlobal = isGlobal;
-                                    if(selected.includes(val)){
-                                        return (
-                                            <div>
-                                                {separator}
-                                                <label className="radio">
-                                                    <input id={"radio-" + i} className="baseLayer" value={val} type="checkbox" data-group={group} onChange={(event)=>self.changeBaseLayer(event.target.value)} checked></input>
-                                                    <span className="radio-label"></span>
-                                                    {val}
-                                                </label>
-                                            </div>
-                                        )
-                                    }
                                 return (
                                     <div>
                                         {separator}
                                         <label className="radio">
-                                            <input id={"radio-" + i} className="baseLayer" value={val} type="checkbox" data-group={group} onChange={(event)=>self.changeBaseLayer(event.target.value)}></input>
+                                            <input id={"radio-" + i} className="baseLayer" value={val} type="radio" name="baseLayer" checked={val === visible} onChange={(event)=>self.changeBaseLayer(event.target.value)}></input>
                                             <span className="radio-label"></span>
                                             {val}
                                         </label>
@@ -152,25 +139,7 @@ export default class LayerFrame  extends BaseFrame {
     }
 
     public changeBaseLayer(value:string):void{
-        const inputs = Array.from(document.getElementsByClassName("baseLayer")) as HTMLInputElement[];
-        const clicked = inputs.find(inp => inp.value === value);
-        const group = clicked?.dataset.group;
-
-        if (group === 'A') {
-            inputs.forEach(inp => {
-                if (inp.dataset.group === 'A') inp.checked = inp.value === value;
-            });
-            clicked.checked = true;
-        } else {
-            if (clicked?.checked) {
-                inputs.forEach(inp => {
-                    if (inp.dataset.group === group && inp.value !== value) inp.checked = false;
-                });
-            }
-        }
-
-        const values = inputs.filter(inp => inp.checked).map(inp => inp.value);
-        LayerManager.getInstance().setBaseSelected(values);
+        LayerManager.getInstance().selectBaseLayer(value);
         this.parent.update();
     }
 
@@ -257,9 +226,9 @@ export default class LayerFrame  extends BaseFrame {
         (Array.from(this.container.querySelectorAll("input.topLayer")) as HTMLInputElement[])
             .forEach(inp => { inp.checked = inp.value === topSelected; });
 
-        const baseSelected = LayerManager.getInstance().getBaseSelected();
+        const visibleBase = LayerManager.getInstance().getVisibleBaseLayer();
         (Array.from(this.container.querySelectorAll("input.baseLayer")) as HTMLInputElement[])
-            .forEach(inp => { inp.checked = baseSelected.includes(inp.value); });
+            .forEach(inp => { inp.checked = inp.value === visibleBase; });
 
         // Con una única capa superpuesta queda siempre activa y el selector no ofrece nada:
         // se oculta (display:none, no remove(): update() lee span[aria-label=top]).
@@ -292,7 +261,7 @@ export default class LayerFrame  extends BaseFrame {
                 name = 'Unidades';
             }
         }
-        this.container.querySelector(".layerFrame span[aria-label=base]").textContent= this.parent.getTranslation('base_layer') +": "+lmgr.getBaseSelected();
+        this.container.querySelector(".layerFrame span[aria-label=base]").textContent= this.parent.getTranslation('base_layer') +": "+lmgr.getVisibleBaseLayer();
         this.container.querySelector(".layerFrame span[aria-label=transparency]").textContent= this.parent.getTranslation('transparency') +": "+mgr.getTransparency();
         const topSelected = lmgr.getTopSelected();
         this.container.querySelector(".layerFrame span[aria-label=top]").textContent= this.parent.getTranslation('top_layer') +": "+(this.parent.getTranslation(topSelected) || topSelected);

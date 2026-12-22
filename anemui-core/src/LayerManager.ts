@@ -240,7 +240,23 @@ export class LayerManager {
             }
         })
     }
-    
+
+    /** Selección desde el selector: una capa a la vista. Una nacional lleva debajo
+     *  la global actual (o la por defecto) para cubrir lo que queda fuera de su cobertura. */
+    public selectBaseLayer(name: string): void {
+        const layer = this.baseLayers[name];
+        if (!layer) return;
+        if (layer.global) { this.baseSelected = [name]; return; }
+        const under = this.baseSelected.find(n => this.baseLayers[n]?.global)
+            ?? (this.baseLayers[defaultGlobalBaseLayer] ? defaultGlobalBaseLayer : undefined);
+        this.baseSelected = under ? [under, name] : [name];
+    }
+
+    /** La capa que se ve: la última de la pila. */
+    public getVisibleBaseLayer(): string {
+        return this.baseSelected[this.baseSelected.length - 1] ?? '';
+    }
+
     public getBaseLayerSource(layer: number):Source {
         let bLayer = this.baseLayers[this.baseSelected[layer]]
         if (!bLayer) {

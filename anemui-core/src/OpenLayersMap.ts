@@ -360,9 +360,13 @@ export class OpenLayerMap implements CsMapController {
     let layersLength = lmgr.getBaseSelected().length - 1;
 
     this.terrainLayers = [];
-    for (let i = 0; i <= layersLength; i++) {
+    // Siempre dos capas de terreno (global debajo, nacional encima): si se arranca con
+    // una sola, la segunda queda oculta hasta que se elija una nacional.
+    for (let i = 0; i < 2; i++) {
+      const inUse = i <= layersLength;
       let terrain = new TileLayer({
-        source: lmgr.getBaseLayerSource(i) as TileSource
+        source: inUse ? lmgr.getBaseLayerSource(i) as TileSource : undefined,
+        visible: inUse
       });
       this.terrainLayers.push(terrain);
       layers.push(terrain);

@@ -1169,7 +1169,7 @@ export abstract class BaseApp implements CsMapListener, MenuBarListener, DateFra
         if (lc === 'inferior')
             return `Se prevé una tendencia hacia valores inferiores a lo normal para el índice ${acronimo}.`;
         if (lc === 'medio')
-            return `No se anticipa una tendencia clara; los valores del índice ${acronimo} tienen mayor probabilidad de situarse dentro del rango habitual.`;
+            return `Se prevé que los valores del índice ${acronimo} se sitúen dentro del rango habitual.`;
         if (lc === 'superior')
             return `Se prevé una tendencia hacia valores superiores a lo normal para el índice ${acronimo}.`;
         return '';

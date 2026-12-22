@@ -42,12 +42,14 @@ export class InfoDiv extends BaseFrame {
         return (<div>
             <h6>Cobertura de cartografía de referencia</h6>
             <ul>
-                <li><strong>Imagen global arcGIS:</strong> <a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer" target="_blank">https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer</a></li>
-                <li><strong>Mapa global OpenStreetMap:</strong> <a href="https://planet.openstreetmap.org/" target="_blank">https://planet.openstreetmap.org/</a></li>
-                <li><strong>Imagen global GEBCO:</strong> <a href="https://www.gebco.net/data-products/gebco-web-services/web-map-service" target="_blank">https://www.gebco.net/data-products/gebco-web-services/web-map-service</a></li>
-                <li><strong>Mapa Topográfico Nacional del IGN:</strong> <a href="https://www.ign.es/wmts/ign-base" target="_blank">https://www.ign.es/wmts/ign-base</a></li>
-                <li><strong>Ortofoto PNOA:</strong> <a href="https://www.ign.es/wms-inspire/pnoa-ma" target="_blank">https://www.ign.es/wms-inspire/pnoa-ma</a></li>
-                <li><strong>Mapa Lidar PNOA:</strong> <a href="https://wmts-mapa-lidar.idee.es/lidar" target="_blank">https://wmts-mapa-lidar.idee.es/lidar</a></li>
+                <li><strong>Foto satélite global ARCGIS:</strong> <a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer" target="_blank">https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer</a></li>
+                <li><strong>Mapa global OpenStreet Map:</strong> <a href="https://planet.openstreetmap.org/" target="_blank">https://planet.openstreetmap.org/</a></li>
+                <li><strong>Fondo relieve global GEBCO (IGN):</strong> <a href="https://www.ign.es/wmts/mapa-raster" target="_blank">https://www.ign.es/wmts/mapa-raster</a></li>
+                <li><strong>Callejero (IGN):</strong> <a href="https://www.ign.es/wmts/ign-base" target="_blank">https://www.ign.es/wmts/ign-base</a></li>
+                <li><strong>Mapa Topográfico Nacional (IGN):</strong> <a href="https://www.ign.es/wmts/mapa-raster" target="_blank">https://www.ign.es/wmts/mapa-raster</a></li>
+                <li><strong>Ortofoto nacional (PNOA):</strong> <a href="https://www.ign.es/wms-inspire/pnoa-ma" target="_blank">https://www.ign.es/wms-inspire/pnoa-ma</a></li>
+                <li><strong>Mapa LIDAR nacional (PNOA):</strong> <a href="https://wmts-mapa-lidar.idee.es/lidar" target="_blank">https://wmts-mapa-lidar.idee.es/lidar</a></li>
+                <li><strong>Mapa Base de España – Gris, Orto y Simplificado (IGN):</strong> <a href="https://www.ign.es/wmts/ign-base" target="_blank">https://www.ign.es/wmts/ign-base</a></li>
             </ul>
 
             <h6>Licencias</h6>
@@ -74,7 +76,7 @@ export class InfoDiv extends BaseFrame {
                 licencia, por lo que los usuarios pueden elegir la licencia de sus adaptaciones o
                 productos derivados, siempre que cumplan con la obligación de atribución establecida
                 anteriormente.</p>
-            <p><strong>Referencia:</strong> Plataforma Estatal de Servicio Climático (AEMET-CSIC), <a href="http://plataforma-clima.aemet.es" target="_blank">http://plataforma-clima.aemet.es</a></p>
+            <p><strong>Referencia:</strong> Plataforma Estatal de Servicio Climático (AEMET-CSIC), <a href="https://plataforma-clima.aemet.es" target="_blank">https://plataforma-clima.aemet.es</a></p>
             <p><strong>Exención de responsabilidad:</strong> los datos y productos se proporcionan «tal
                 cual», sin garantías de ningún tipo, ni expresas ni implícitas, incluyendo, entre otras,
                 garantías de exactitud, integridad, actualidad, idoneidad para un propósito particular o
